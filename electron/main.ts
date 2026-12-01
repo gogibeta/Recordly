@@ -38,6 +38,7 @@ import {
 import { getGpuBlocklistOverrideSwitches, getGpuSwitches } from "./gpuSwitches";
 import {
 	cleanupAllExportStreams,
+	cleanupLiveStream,
 	cleanupNativeVideoExportSessions,
 	getSelectedSourceId,
 	killLinuxPortalCaptureProcess,
@@ -1291,6 +1292,7 @@ app.on("before-quit", () => {
 	killLinuxPortalCaptureProcess();
 	showCursor();
 	void cleanupAllExportStreams();
+	void cleanupLiveStream();
 });
 
 // "quit" cannot be cancelled (unlike before-quit, which an unsaved editor can

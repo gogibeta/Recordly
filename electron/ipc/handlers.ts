@@ -11,6 +11,7 @@ import { registerCloudShareHandlers } from "./register/cloudShare";
 import { registerExportHandlers } from "./register/export";
 import { registerExportDiagnosticHandlers } from "./register/exportDiagnostics";
 import { registerGifOptimizationHandlers } from "./register/gifOptimization";
+import { registerLiveStreamHandlers } from "./register/liveStream";
 import { registerPermissionHandlers } from "./register/permissions";
 import { registerProjectHandlers } from "./register/project";
 import { registerRecordingHandlers } from "./register/recording";
@@ -32,6 +33,7 @@ import {
 } from "./state";
 
 export { cleanupAllExportStreams } from "./export/exportStream";
+export { cleanupLiveStream } from "./streaming/rtmpStreamer";
 export { cleanupNativeVideoExportSessions } from "./export/native-video";
 export { killLinuxPortalCaptureProcess } from "./recording/linuxPortal";
 
@@ -75,6 +77,7 @@ export function registerIpcHandlers(
 	});
 	registerCapturePickerHandlers({ pickSourceList });
 	registerRecordingHandlers(onRecordingStateChange);
+	registerLiveStreamHandlers();
 	registerPermissionHandlers();
 	registerAuthStorageHandlers(authFlowStorageHooks, {
 		canRecoverUnreadableStore: usesPrimaryInstanceSession,

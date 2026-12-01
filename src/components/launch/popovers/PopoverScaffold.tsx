@@ -104,6 +104,7 @@ export function HudPopover({
 	label,
 	tooltip,
 	description,
+	contentClassName,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
@@ -113,6 +114,7 @@ export function HudPopover({
 	label?: string;
 	tooltip?: string;
 	description?: string;
+	contentClassName?: string;
 }) {
 	const { onMouseEnter } = useHudInteraction();
 	const descriptionId = useId();
@@ -139,7 +141,7 @@ export function HudPopover({
 			)}
 			<PopoverContent
 				aria-label={label}
-				className={`launch-theme ${styles.menuCard} ${styles.electronNoDrag}`}
+				className={`launch-theme ${styles.menuCard} ${styles.electronNoDrag} ${contentClassName ?? ""}`}
 				style={{ display: "flex", flexDirection: "column" }}
 				data-hud-interactive
 				unstyled

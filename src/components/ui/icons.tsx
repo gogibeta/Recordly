@@ -331,5 +331,37 @@ export const Megaphone = solar(NotificationUnreadLinear, NotificationUnreadBold)
 export const Palette = solar(PaletteLinear, PaletteBold);
 export const PuzzlePiece = solar(WidgetAddLinear, WidgetAddBold);
 export const TranslateIcon = solar(TranslationLinear, TranslationBold);
+export const BroadcastIcon = ({ weight, size = 20, ...props }: IconProps) => {
+	const filled = weight === "fill" || weight === "bold";
+	return (
+		<svg
+			{...props}
+			width={size}
+			height={size}
+			viewBox="0 0 24 24"
+			fill="none"
+			data-icon-style={filled ? "bold" : "linear"}
+		>
+			<circle
+				cx="12"
+				cy="12"
+				r="2.25"
+				fill="currentColor"
+			/>
+			<path
+				d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"
+				stroke="currentColor"
+				strokeWidth={filled ? "2" : "1.5"}
+				strokeLinecap="round"
+			/>
+			<path
+				d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"
+				stroke="currentColor"
+				strokeWidth={filled ? "2" : "1.5"}
+				strokeLinecap="round"
+			/>
+		</svg>
+	);
+};
 // Provider logos are brands, not selectable application icons.
 export { GoogleLogo, XLogo } from "@phosphor-icons/react";

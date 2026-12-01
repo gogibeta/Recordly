@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer, webUtils } from "electron";
 import type { CaptionModelDownloadProgress, CaptionModelId } from "../src/shared/captionModels";
+import type { LiveStreamConfig, LiveStreamStats } from "../src/shared/liveStream";
 import type { CloudBillingInput } from "../src/types/cloudBilling";
 import type { HudOverlayRegion } from "./hudOverlayBounds";
 import type { RecordingSessionData } from "./ipc/types";
@@ -1370,5 +1371,20 @@ contextBridge.exposeInMainWorld("electronAPI", {
 		const listener = (_event: Electron.IpcRendererEvent, seconds: number) => callback(seconds);
 		ipcRenderer.on("countdown-tick", listener);
 		return () => ipcRenderer.removeListener("countdown-tick", listener);
+	},
+	getLiveStreamConfig: () => ipcRenderer.invoke("live-stream:get-config"),
+	saveLiveStreamConfig: (config: Partial<LiveStreamConfig>) =>
+		ipcRenderer.invoke("live-stream:save-config", config),
+	getLiveStreamState: () => ipcRenderer.invoke("live-stream:get-state"),
+	startLiveStream: (config?: Partial<LiveStreamConfig>) =>
+		invokeWithDiagnostics("live-stream:start", config),
+	writeLiveStreamChunk: (chunk: ArrayBuffer | Uint8Array) =>
+		ipcRenderer.invoke("live-stream:write-chunk", chunk),
+	stopLiveStream: () => invokeWithDiagnostics("live-stream:stop"),
+	onLiveStreamStats: (callback: (stats: LiveStreamStats) => void) => {
+		const listener = (_event: Electron.IpcRendererEvent, stats: LiveStreamStats) =>
+			callback(stats);
+		ipcRenderer.on("live-stream:stats", listener);
+		return () => ipcRenderer.removeListener("live-stream:stats", listener);
 	},
 });

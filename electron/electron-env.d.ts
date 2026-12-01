@@ -1390,6 +1390,42 @@ interface Window {
 		cancelCountdown: () => Promise<{ success: boolean }>;
 		getActiveCountdown: () => Promise<{ success: boolean; seconds: number | null }>;
 		onCountdownTick: (callback: (seconds: number) => void) => () => void;
+		getLiveStreamConfig: () => Promise<{
+			success: boolean;
+			config?: import("../src/shared/liveStream").LiveStreamConfig;
+			error?: string;
+		}>;
+		saveLiveStreamConfig: (
+			config: Partial<import("../src/shared/liveStream").LiveStreamConfig>,
+		) => Promise<{
+			success: boolean;
+			config?: import("../src/shared/liveStream").LiveStreamConfig;
+			error?: string;
+		}>;
+		getLiveStreamState: () => Promise<{
+			success: boolean;
+			stats?: import("../src/shared/liveStream").LiveStreamStats;
+		}>;
+		startLiveStream: (
+			config?: Partial<import("../src/shared/liveStream").LiveStreamConfig>,
+		) => Promise<{
+			success: boolean;
+			stats?: import("../src/shared/liveStream").LiveStreamStats;
+			error?: string;
+		}>;
+		writeLiveStreamChunk: (chunk: ArrayBuffer | Uint8Array) => Promise<{
+			accepted: boolean;
+			dropped: boolean;
+			queuedChunks: number;
+		}>;
+		stopLiveStream: () => Promise<{
+			success: boolean;
+			stats?: import("../src/shared/liveStream").LiveStreamStats;
+			error?: string;
+		}>;
+		onLiveStreamStats: (
+			callback: (stats: import("../src/shared/liveStream").LiveStreamStats) => void,
+		) => () => void;
 	};
 }
 

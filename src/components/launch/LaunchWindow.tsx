@@ -1,6 +1,7 @@
 import { Spinner } from "@heroui/react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
+	BroadcastIcon,
 	House,
 	MicrophoneIcon,
 	MicrophoneSlashIcon,
@@ -14,6 +15,7 @@ import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { toast } from "@/components/ui/toast";
 import { useScopedT } from "../../contexts/I18nContext";
 import { useMicrophoneDevices } from "../../hooks/useMicrophoneDevices";
+import { useLiveStream } from "../../hooks/useLiveStream";
 import { useScreenRecorder } from "../../hooks/useScreenRecorder";
 import { useVideoDevices } from "../../hooks/useVideoDevices";
 import { Button } from "../ui/button";
@@ -33,7 +35,9 @@ import { useWebcamPreviewOverlay } from "./hooks/useWebcamPreviewOverlay";
 import { getHudInteractiveBounds } from "./hudMousePassthrough";
 import styles from "./LaunchWindow.module.css";
 import { MarqueeText } from "./MarqueeText";
+import { LiveStreamControls } from "./LiveStreamControls";
 import { CountdownPopover } from "./popovers/CountdownPopover";
+import { LiveStreamPopover } from "./popovers/LiveStreamPopover";
 import {
 	LaunchPopoverCoordinatorProvider,
 	useLaunchPopoverCoordinator,
@@ -83,6 +87,17 @@ function LaunchWindowContent() {
 		setCountdownDelay,
 		preparePermissions,
 	} = useScreenRecorder();
+
+	const {
+		config: liveStreamConfig,
+		stats: liveStreamStats,
+		isStreaming,
+		micMuted: liveMicMuted,
+		updateConfig: updateLiveStreamConfig,
+		startLiveStream,
+		stopLiveStream,
+		toggleMicMute: toggleLiveMicMute,
+	} = useLiveStream();
 
 	const { elapsed, formatTime } = useRecordingTimer(recording, paused);
 	const hudContentRef = useRef<HTMLDivElement>(null);
@@ -496,11 +511,41 @@ function LaunchWindowContent() {
 						variant="ghost"
 						size="icon"
 						iconSize="lg"
-						disabled={countdownActive}
+						disabled={countdownActive || isStreaming}
 						aria-label={t("recording.countdownDelay")}
 						className={countdownDelay > 0 ? "text-accent" : ""}
 					>
 						<CountdownDelayIcon seconds={countdownDelay} className="size-5" />
+					</Button>
+				}
+			/>
+
+			<LiveStreamPopover
+				disabled={recording || countdownActive || finalizing || isStreaming}
+				config={liveStreamConfig}
+				onUpdateConfig={(patch) => void updateLiveStreamConfig(patch)}
+				onGoLive={() =>
+					void startLiveStream({
+						microphoneEnabled,
+						microphoneDeviceId,
+						systemAudioEnabled,
+						webcamEnabled,
+						webcamDeviceId,
+					})
+				}
+				trigger={
+					<Button
+						variant="ghost"
+						size="icon"
+						iconSize="lg"
+						disabled={recording || countdownActive || finalizing}
+						aria-label="Live stream settings"
+						className={isStreaming ? "text-danger" : ""}
+					>
+						<BroadcastIcon
+							weight={isStreaming ? "fill" : "regular"}
+							className="size-5"
+						/>
 					</Button>
 				}
 			/>
@@ -526,7 +571,11 @@ function LaunchWindowContent() {
 		!dragX11Window && (platform === "linux" || hudOverlayMousePassthroughSupported === false);
 	const finishHudTransition = useHudStateTransition(
 		hudBarRef,
-		finalizing && !restarting ? "finalizing" : recording || restarting ? "recording" : "idle",
+		finalizing && !restarting
+			? "finalizing"
+			: recording || restarting || isStreaming
+				? "recording"
+				: "idle",
 		showRecordingWebcamPreview,
 	);
 
@@ -578,6 +627,15 @@ function LaunchWindowContent() {
 								<Spinner size="sm" />
 								{captureT("finishingRecording", "Finishing recording…")}
 							</div>
+						) : isStreaming ? (
+							<LiveStreamControls
+								stats={liveStreamStats}
+								micMuted={liveMicMuted}
+								hasMic={microphoneEnabled}
+								onToggleMicMute={toggleLiveMicMute}
+								onStopStream={() => void stopLiveStream()}
+								formatTime={formatTime}
+							/>
 						) : recording || restarting ? (
 							recordingControls
 						) : (
